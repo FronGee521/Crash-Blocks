@@ -755,7 +755,101 @@ body:not(.editing) #hw3,body:not(.editing) #warr,body:not(.editing) #wpill{displ
 <div id="mg"><div id="mgb"><canvas id="mgc"></canvas><div id="mgs"></div><button id="mgx">[[ICON:close]]</button></div></div>
 <div id="sbar"><button id="sbt" aria-label="Объекты"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><div id="sbl"></div></div>
 <div id="cfm"><div class="cbox glass"><div>Точно выйти из онлайн игры?</div><button id="cfmY">да, выйти</button><button id="cfmN">нет, не выходить</button></div></div>
+<style id="cb-icon-early-css">.cb-svg-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}button .cb-svg-icon{pointer-events:none}</style>
+<script id="cb-icon-early">
+/* Заменяет маркеры [[ICON:name]] на SVG сразу после статической разметки — ДО тяжёлых скриптов (three.js, peerjs, игра),
+   иначе при медленной загрузке/CDN пользователь видит сырые [[ICON:…]] вместо иконок. */
+(()=>{
+ if(window.__cbIcons)return;
+ const sprite=`
+<svg id="cb-icon-sprite" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+ <symbol id="cb-i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="cb-i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="cb-i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="cb-i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="cb-i-car" viewBox="0 0 24 24"><path d="M5 17H3.5v-5L5.6 7.2A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.8 1.2L20.5 12v5H19"/><path d="M3.5 12h17M9.5 17h5"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></symbol>
+ <symbol id="cb-i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5a1 1 0 0 0-1 1 4 4 0 0 0 3.5 4M17 6h2.5a1 1 0 0 1 1 1 4 4 0 0 1-3.5 4"/></symbol>
+ <symbol id="cb-i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+ <symbol id="cb-i-cloud" viewBox="0 0 24 24"><path d="M7 19a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.6 1.4A3.5 3.5 0 0 1 17.5 19z"/></symbol>
+ <symbol id="cb-i-cloud-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.6 1.4A3.5 3.5 0 0 1 17.5 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+ <symbol id="cb-i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
+ <symbol id="cb-i-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.6 1.4A3.5 3.5 0 0 1 17.5 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+ <symbol id="cb-i-thunder" viewBox="0 0 24 24"><path d="M17.5 14A3.5 3.5 0 0 0 17.7 8.5 6 6 0 0 0 6.1 7.1 4 4 0 0 0 7 14"/><path d="M13 11l-3 5h4l-2 5"/></symbol>
+ <symbol id="cb-i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></symbol>
+ <symbol id="cb-i-fog" viewBox="0 0 24 24"><path d="M4 8h16M2 12h20M5 16h14M8 20h8"/></symbol>
+ <symbol id="cb-i-car-front" viewBox="0 0 24 24"><path d="M5 17H3.5v-5L5.6 7.2A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.8 1.2L20.5 12v5H19"/><path d="M3.5 12h17M9.5 17h5"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></symbol>
+ <symbol id="cb-i-steer-left" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+ <symbol id="cb-i-steer-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
+ <symbol id="cb-i-gas" viewBox="0 0 24 24"><path d="M8.5 3h7l1.5 14.2a2 2 0 0 1-2 2.3h-6a2 2 0 0 1-2-2.3z"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h5"/></symbol>
+ <symbol id="cb-i-brake" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M8 11h8M8 14.5h8"/></symbol>
+ <symbol id="cb-i-reverse" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+ <symbol id="cb-i-horn" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+ <symbol id="cb-i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2l-1.1 1.1 6.4 3.4L7 14l-3-.5-1 1 4 2 2 4 1-1-.5-3 3.3-3.1 3.4 6.4z"/></symbol>
+ <symbol id="cb-i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
+ <symbol id="cb-i-headlights" viewBox="0 0 24 24"><path d="M9 6a6 6 0 0 0 0 12h1V6z"/><path d="M14 8h7M14 12h7M14 16h7"/></symbol>
+ <symbol id="cb-i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="cb-i-door" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><path d="M14.5 12.5h.01"/></symbol>
+ <symbol id="cb-i-jump" viewBox="0 0 24 24"><path d="M12 18V5M6 11l6-6 6 6M5 21h14"/></symbol>
+ <symbol id="cb-i-crouch" viewBox="0 0 24 24"><path d="M12 6v13M6 13l6 6 6-6M5 3h14"/></symbol>
+ <symbol id="cb-i-fist" viewBox="0 0 24 24"><path d="M6 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M10 8v4M14 8v4M6 12.5H4.5a1.5 1.5 0 0 1 0-3H6"/></symbol>
+ <symbol id="cb-i-boot" viewBox="0 0 24 24"><path d="M7 3h6v7l6.5 3.2a1.5 1.5 0 0 1 .8 1.3V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2z"/><path d="M5 17h15.3"/></symbol>
+ <symbol id="cb-i-pistol" viewBox="0 0 24 24"><path d="M3 7h17.5a.5.5 0 0 1 .5.5V11H3z"/><path d="M9 11l-1.2 6.2a1 1 0 0 0 1 .8h2.4a1 1 0 0 0 1-.8L13 11"/><path d="M13 13h-2.5M18 7V5.5"/></symbol>
+ <symbol id="cb-i-rifle" viewBox="0 0 24 24"><path d="M2 10.5 5 9h12V7.5h5V10l-.5.5V12H8l-2 1.2L2 13z"/><path d="M10 12v5h3.2l-.6-5"/></symbol>
+ <symbol id="cb-i-grenade" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6.5"/><path d="M10 7.5V5.5h4v2M14 6l4-2.5 1 1.8"/><path d="M9.5 13.5a3 3 0 0 1 2-2.2"/></symbol>
+ <symbol id="cb-i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+ <symbol id="cb-i-shield" viewBox="0 0 24 24"><path d="M12 21s8-3.5 8-10V5.5L12 3 4 5.5V11c0 6.5 8 10 8 10z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+ <symbol id="cb-i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+ <symbol id="cb-i-running" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M13 8.5l-3 3.5 3 2.5 1 5.5M10 12l-3.5 1.5L5 17M16 11l3-1"/></symbol>
+ <symbol id="cb-i-blood" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2 2.5"/></symbol>
+ <symbol id="cb-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2 0 1.3 1 1.7 2.5 2s2.5.8 2.5 2c0 1.2-1 2-2.5 2-1.1 0-2-.4-2.5-1.2M12 6.5V8m0 8v1.5"/></symbol>
+ <symbol id="cb-i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="cb-i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.5-1.9"/></symbol>
+ <symbol id="cb-i-bandage" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M10.2 10.2l3.6 3.6M9 12.7h.01M11.3 15h.01M12.7 9h.01M15 11.3h.01"/></symbol>
+ <symbol id="cb-i-explosion" viewBox="0 0 24 24"><path d="M12 2.5l2 4.8 4.4-2.7-1 5 5.1.4-3.9 3.4 3 4.2-5-.6-1 5-3.3-3.8-3.3 3.8-1-5-5 .6 3-4.2-3.9-3.4 5.1-.4-1-5L10 7.3z"/></symbol>
+ <symbol id="cb-i-satellite" viewBox="0 0 24 24"><path d="M5 9a7 7 0 0 1 10 10z"/><path d="M9 15l-3 3M13 13l5-5M17 5l2 2M15 3a8 8 0 0 1 6 6"/></symbol>
+ <symbol id="cb-i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6.5L10 22l9-12h-6.5z"/></symbol>
+ <symbol id="cb-i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6"/></symbol>
+ <symbol id="cb-i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7zM15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+ <symbol id="cb-i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+ <symbol id="cb-i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+ <symbol id="cb-i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+ <symbol id="cb-i-house" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="cb-i-tree" viewBox="0 0 24 24"><path d="M12 21v-5M12 3 6 11h3l-4 6h14l-4-6h3z"/></symbol>
+ <symbol id="cb-i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+ <symbol id="cb-i-barrel" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="6" ry="2.5"/><path d="M6 6v12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6M6 12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/></symbol>
+ <symbol id="cb-i-lamp" viewBox="0 0 24 24"><path d="M12 21V9M8 21h8M6 9a6 6 0 0 1 12 0zM9 12l-1.5 2M15 12l1.5 2"/></symbol>
+ <symbol id="cb-i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+ <symbol id="cb-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+ <symbol id="cb-i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+ <symbol id="cb-i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+ <symbol id="cb-i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
+ <symbol id="cb-i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
+ <symbol id="cb-i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+ <symbol id="cb-i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="cb-i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
+ <symbol id="cb-i-signal" viewBox="0 0 24 24"><path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/></symbol>
+ <symbol id="cb-i-diamond" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M11 3 8 9l4 12 4-12-3-6"/></symbol>
+ <symbol id="cb-i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.2H17a4 4 0 0 0 4-4 9 9 0 0 0-9-7.5z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01M17.5 11h.01"/></symbol>
+ <symbol id="cb-i-speedometer" viewBox="0 0 24 24"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 14l4-4M12 5v1.5M5.6 8.6l1 1M18.4 8.6l-1 1M3.2 13h1.5M19.3 13h1.5"/><circle cx="12" cy="14" r="1.2"/></symbol>
+</svg>
+`;
+ if(!document.getElementById('cb-icon-sprite'))document.body.insertAdjacentHTML('afterbegin',sprite);
+ const iconMarker=/\[\[ICON:([a-z-]+)\]\]/g;
+ const svg=(id,cls='cb-svg-icon')=>{const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('class',cls);el.setAttribute('viewBox','0 0 24 24');el.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#cb-i-'+(id||'sparkles'));el.appendChild(use);return el};
+ function cleanNode(node){if(!node||node.nodeType!==3||!node.nodeValue.includes('[[ICON:'))return;const pe=node.parentElement;if(!pe||pe.closest('script,style,textarea,noscript,title'))return;const value=node.nodeValue,frag=document.createDocumentFragment();let last=0,m;iconMarker.lastIndex=0;while((m=iconMarker.exec(value))){if(m.index>last)frag.appendChild(document.createTextNode(value.slice(last,m.index)));frag.appendChild(svg(m[1]));last=m.index+m[0].length;}if(last<value.length)frag.appendChild(document.createTextNode(value.slice(last)));node.parentNode&&node.parentNode.replaceChild(frag,node);}
+ function scan(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode()){const n=w.currentNode,p=n.parentElement;if(p&&!p.closest('script,style,textarea'))nodes.push(n);}nodes.forEach(cleanNode);}
+ const run=()=>{try{scan(document.body)}catch(e){console.warn("icons scan",e)}};
+ run();
+ const observer=new MutationObserver(records=>{for(const r of records){try{if(r.type==='characterData')cleanNode(r.target);for(const n of r.addedNodes||[]){if(n.nodeType===3)cleanNode(n);else if(n.nodeType===1&&!n.matches('script,style'))scan(n);}}catch(e){console.warn('icons observer',e)}}});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ /* страховка: повторные проходы после загрузки страницы / возврата из bfcache */
+ document.addEventListener("DOMContentLoaded",run);window.addEventListener("load",run);window.addEventListener("pageshow",run);
+ [300,1500,4000].forEach(ms=>setTimeout(run,ms));
+ window.__cbIcons={svg,scan,cleanNode,run};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');window.THREE||document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>if(typeof THREE==='undefined'){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 30% 20%,#2a0a0e,#08080c 70%);color:#fff;font-family:system-ui,sans-serif';d.innerHTML='<div><div style="font-size:54px">[[ICON:satellite]]</div><h2 style="margin:10px 0 8px;font-size:24px">Движок не загрузился</h2><p style="margin:0 0 16px;opacity:.75;max-width:340px;line-height:1.4">Игре нужен интернет при первом запуске, чтобы скачать 3D-движок. Потом он будет работать и без сети.</p><button style="padding:12px 28px;border:0;border-radius:22px;background:#ff2a2a;color:#fff;font-weight:800;font-size:16px" onclick="location.reload()">Повторить</button></div>';document.body.appendChild(d)})}</script>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>window.Peer||document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"><\/script>');window.Peer||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"><\/script>')</script>
@@ -3779,83 +3873,7 @@ button .cb-svg-icon{pointer-events:none}
 
 <script id="cb-svg-icon-system">
 (()=>{
- const sprite=`
-<svg id="cb-icon-sprite" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
- <symbol id="cb-i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
- <symbol id="cb-i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
- <symbol id="cb-i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
- <symbol id="cb-i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
- <symbol id="cb-i-car" viewBox="0 0 24 24"><path d="M5 17H3.5v-5L5.6 7.2A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.8 1.2L20.5 12v5H19"/><path d="M3.5 12h17M9.5 17h5"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></symbol>
- <symbol id="cb-i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5a1 1 0 0 0-1 1 4 4 0 0 0 3.5 4M17 6h2.5a1 1 0 0 1 1 1 4 4 0 0 1-3.5 4"/></symbol>
- <symbol id="cb-i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
- <symbol id="cb-i-cloud" viewBox="0 0 24 24"><path d="M7 19a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.6 1.4A3.5 3.5 0 0 1 17.5 19z"/></symbol>
- <symbol id="cb-i-cloud-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.6 1.4A3.5 3.5 0 0 1 17.5 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
- <symbol id="cb-i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
- <symbol id="cb-i-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.6 1.4A3.5 3.5 0 0 1 17.5 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
- <symbol id="cb-i-thunder" viewBox="0 0 24 24"><path d="M17.5 14A3.5 3.5 0 0 0 17.7 8.5 6 6 0 0 0 6.1 7.1 4 4 0 0 0 7 14"/><path d="M13 11l-3 5h4l-2 5"/></symbol>
- <symbol id="cb-i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></symbol>
- <symbol id="cb-i-fog" viewBox="0 0 24 24"><path d="M4 8h16M2 12h20M5 16h14M8 20h8"/></symbol>
- <symbol id="cb-i-car-front" viewBox="0 0 24 24"><path d="M5 17H3.5v-5L5.6 7.2A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.8 1.2L20.5 12v5H19"/><path d="M3.5 12h17M9.5 17h5"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></symbol>
- <symbol id="cb-i-steer-left" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
- <symbol id="cb-i-steer-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
- <symbol id="cb-i-gas" viewBox="0 0 24 24"><path d="M8.5 3h7l1.5 14.2a2 2 0 0 1-2 2.3h-6a2 2 0 0 1-2-2.3z"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h5"/></symbol>
- <symbol id="cb-i-brake" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M8 11h8M8 14.5h8"/></symbol>
- <symbol id="cb-i-reverse" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
- <symbol id="cb-i-horn" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
- <symbol id="cb-i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2l-1.1 1.1 6.4 3.4L7 14l-3-.5-1 1 4 2 2 4 1-1-.5-3 3.3-3.1 3.4 6.4z"/></symbol>
- <symbol id="cb-i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
- <symbol id="cb-i-headlights" viewBox="0 0 24 24"><path d="M9 6a6 6 0 0 0 0 12h1V6z"/><path d="M14 8h7M14 12h7M14 16h7"/></symbol>
- <symbol id="cb-i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
- <symbol id="cb-i-door" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><path d="M14.5 12.5h.01"/></symbol>
- <symbol id="cb-i-jump" viewBox="0 0 24 24"><path d="M12 18V5M6 11l6-6 6 6M5 21h14"/></symbol>
- <symbol id="cb-i-crouch" viewBox="0 0 24 24"><path d="M12 6v13M6 13l6 6 6-6M5 3h14"/></symbol>
- <symbol id="cb-i-fist" viewBox="0 0 24 24"><path d="M6 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M10 8v4M14 8v4M6 12.5H4.5a1.5 1.5 0 0 1 0-3H6"/></symbol>
- <symbol id="cb-i-boot" viewBox="0 0 24 24"><path d="M7 3h6v7l6.5 3.2a1.5 1.5 0 0 1 .8 1.3V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2z"/><path d="M5 17h15.3"/></symbol>
- <symbol id="cb-i-pistol" viewBox="0 0 24 24"><path d="M3 7h17.5a.5.5 0 0 1 .5.5V11H3z"/><path d="M9 11l-1.2 6.2a1 1 0 0 0 1 .8h2.4a1 1 0 0 0 1-.8L13 11"/><path d="M13 13h-2.5M18 7V5.5"/></symbol>
- <symbol id="cb-i-rifle" viewBox="0 0 24 24"><path d="M2 10.5 5 9h12V7.5h5V10l-.5.5V12H8l-2 1.2L2 13z"/><path d="M10 12v5h3.2l-.6-5"/></symbol>
- <symbol id="cb-i-grenade" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6.5"/><path d="M10 7.5V5.5h4v2M14 6l4-2.5 1 1.8"/><path d="M9.5 13.5a3 3 0 0 1 2-2.2"/></symbol>
- <symbol id="cb-i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
- <symbol id="cb-i-shield" viewBox="0 0 24 24"><path d="M12 21s8-3.5 8-10V5.5L12 3 4 5.5V11c0 6.5 8 10 8 10z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
- <symbol id="cb-i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
- <symbol id="cb-i-running" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M13 8.5l-3 3.5 3 2.5 1 5.5M10 12l-3.5 1.5L5 17M16 11l3-1"/></symbol>
- <symbol id="cb-i-blood" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2 2.5"/></symbol>
- <symbol id="cb-i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2 0 1.3 1 1.7 2.5 2s2.5.8 2.5 2c0 1.2-1 2-2.5 2-1.1 0-2-.4-2.5-1.2M12 6.5V8m0 8v1.5"/></symbol>
- <symbol id="cb-i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
- <symbol id="cb-i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.5-1.9"/></symbol>
- <symbol id="cb-i-bandage" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M10.2 10.2l3.6 3.6M9 12.7h.01M11.3 15h.01M12.7 9h.01M15 11.3h.01"/></symbol>
- <symbol id="cb-i-explosion" viewBox="0 0 24 24"><path d="M12 2.5l2 4.8 4.4-2.7-1 5 5.1.4-3.9 3.4 3 4.2-5-.6-1 5-3.3-3.8-3.3 3.8-1-5-5 .6 3-4.2-3.9-3.4 5.1-.4-1-5L10 7.3z"/></symbol>
- <symbol id="cb-i-satellite" viewBox="0 0 24 24"><path d="M5 9a7 7 0 0 1 10 10z"/><path d="M9 15l-3 3M13 13l5-5M17 5l2 2M15 3a8 8 0 0 1 6 6"/></symbol>
- <symbol id="cb-i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6.5L10 22l9-12h-6.5z"/></symbol>
- <symbol id="cb-i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6"/></symbol>
- <symbol id="cb-i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7zM15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
- <symbol id="cb-i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
- <symbol id="cb-i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
- <symbol id="cb-i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
- <symbol id="cb-i-house" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
- <symbol id="cb-i-tree" viewBox="0 0 24 24"><path d="M12 21v-5M12 3 6 11h3l-4 6h14l-4-6h3z"/></symbol>
- <symbol id="cb-i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
- <symbol id="cb-i-barrel" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="6" ry="2.5"/><path d="M6 6v12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6M6 12c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/></symbol>
- <symbol id="cb-i-lamp" viewBox="0 0 24 24"><path d="M12 21V9M8 21h8M6 9a6 6 0 0 1 12 0zM9 12l-1.5 2M15 12l1.5 2"/></symbol>
- <symbol id="cb-i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
- <symbol id="cb-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
- <symbol id="cb-i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
- <symbol id="cb-i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
- <symbol id="cb-i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
- <symbol id="cb-i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
- <symbol id="cb-i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
- <symbol id="cb-i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
- <symbol id="cb-i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
- <symbol id="cb-i-signal" viewBox="0 0 24 24"><path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/></symbol>
- <symbol id="cb-i-diamond" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M11 3 8 9l4 12 4-12-3-6"/></symbol>
- <symbol id="cb-i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.2H17a4 4 0 0 0 4-4 9 9 0 0 0-9-7.5z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01M17.5 11h.01"/></symbol>
- <symbol id="cb-i-speedometer" viewBox="0 0 24 24"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 14l4-4M12 5v1.5M5.6 8.6l1 1M18.4 8.6l-1 1M3.2 13h1.5M19.3 13h1.5"/><circle cx="12" cy="14" r="1.2"/></symbol>
-</svg>
-`;
- if(!document.getElementById('cb-icon-sprite'))document.body.insertAdjacentHTML('afterbegin',sprite);
- const iconMarker=/\[\[ICON:([a-z-]+)\]\]/g
- const svg=(id,cls='cb-svg-icon')=>{const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('class',cls);el.setAttribute('viewBox','0 0 24 24');el.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#cb-i-'+(id||'sparkles'));el.appendChild(use);return el};
- function cleanNode(node){if(!node||node.nodeType!==3||!node.nodeValue.includes('[[ICON:'))return;const value=node.nodeValue,frag=document.createDocumentFragment();let last=0,m;iconMarker.lastIndex=0;while((m=iconMarker.exec(value))){if(m.index>last)frag.appendChild(document.createTextNode(value.slice(last,m.index)));frag.appendChild(svg(m[1]));last=m.index+m[0].length;}if(last<value.length)frag.appendChild(document.createTextNode(value.slice(last)));node.parentNode&&node.parentNode.replaceChild(frag,node);}
- function scan(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode()){const n=w.currentNode,p=n.parentElement;if(p&&!p.closest('script,style,textarea'))nodes.push(n);}nodes.forEach(cleanNode);}
+ const {svg=(()=>document.createTextNode('')),scan=(()=>{})}=window.__cbIcons||{};
  const icon=(id)=>svg(id,'cb-svg-icon');
  const setIcon=(id,name,label)=>{const el=document.getElementById(id);if(!el)return;el.replaceChildren(icon(name));if(label){el.setAttribute('aria-label',label);el.title=label;}};
  // Purpose-built driving controls: steering, accelerator, brake, reverse, horn and flight.
@@ -3865,8 +3883,6 @@ button .cb-svg-icon{pointer-events:none}
  const closeBtns=document.querySelectorAll('.x,.cbq-close,#cb72-close,#wmx,#mgx');closeBtns.forEach(b=>{if(!b.querySelector('svg')){b.replaceChildren(icon('close'));b.setAttribute('aria-label','Закрыть');b.title='Закрыть';}});
  // Replace icon-only top controls and all emoji glyphs, including dynamically-created labels.
  scan(document.body);
- const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')cleanNode(r.target);for(const n of r.addedNodes||[]){if(n.nodeType===3)cleanNode(n);else if(n.nodeType===1)scan(n);}}});
- observer.observe(document.body,{subtree:true,childList:true,characterData:true});
  // Keep the headlight icon stateful without returning to emoji glyphs.
  const oldLights=window.lightsStep;if(typeof oldLights==='function'){window.lightsStep=function(){const r=oldLights.apply(this,arguments);const el=document.getElementById('lt');if(el){el.replaceChildren(icon('headlights'));}return r;};}
  const oldHlc=document.getElementById('hlc');if(oldHlc)oldHlc.addEventListener('click',()=>setIcon('lt','headlights','Фары'));
